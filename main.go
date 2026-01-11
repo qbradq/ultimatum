@@ -11,6 +11,7 @@ import (
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/hajimehoshi/ebiten/v2/ebitenutil"
 	"github.com/hajimehoshi/ebiten/v2/inpututil"
+	"github.com/qbradq/ultimatum/internal/command"
 )
 
 const (
@@ -19,20 +20,50 @@ const (
 )
 
 type Game struct {
-	windowScale    int
-	showMetrics    bool
-	offscreen      *ebiten.Image
-	takeScreenshot bool
+	windowScale     int
+	showMetrics     bool
+	offscreen       *ebiten.Image
+	takeScreenshot  bool
+	startupCommands []string
 }
 
 func NewGame() *Game {
 	return &Game{
-		windowScale: 1,
-		offscreen:   ebiten.NewImage(screenWidth, screenHeight),
+		windowScale:     1,
+		offscreen:       ebiten.NewImage(screenWidth, screenHeight),
+		startupCommands: []string{"echo Hello, Command Line!", "quit"},
 	}
 }
 
 func (g *Game) Update() error {
+	// Execute startup commands
+	if len(g.startupCommands) > 0 {
+		cmdLine := g.startupCommands[0]
+		g.startupCommands = g.startupCommands[1:]
+		if err := command.ParseAndExecute(cmdLine); err != nil {
+			if err == command.ErrQuit {
+				return ebiten.Termination
+			}
+			log.Printf("command error: %v", err)
+		}
+		// If we still have startup commands, we might want to run them all in one frame
+		// or spread them out. The user asked to run them "When the program is done initializing".
+		// Running one per frame is fine, or we can loop here.
+		// Given "quit" is likely last, one per frame is safe enough for visual feedback if echo prints to console.
+		// However, to ensure they all run before "quit" potentially closes the details,
+		// let's run all of them if the first one wasn't quit.
+		for len(g.startupCommands) > 0 {
+			cmdLine = g.startupCommands[0]
+			g.startupCommands = g.startupCommands[1:]
+			if err := command.ParseAndExecute(cmdLine); err != nil {
+				if err == command.ErrQuit {
+					return ebiten.Termination
+				}
+				log.Printf("command error: %v", err)
+			}
+		}
+	}
+
 	// Window scaling
 	if inpututil.IsKeyJustPressed(ebiten.KeyF9) {
 		if g.windowScale > 1 {
