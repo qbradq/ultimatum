@@ -1,14 +1,14 @@
 # Ultimatum
 
-Ultimatum is a 2D roguelike set in a post-apocalyptic, high fantasy world.
+Ultimatum is a procedurally generated 2.5D action RPG with a high fantasy
+setting.
 
 ## Features
 
 - **Procedural Generation**: Every run is unique with a randomly generated world
   and encounters.
-- **Turn-Based Combat**: Strategic gameplay where every move counts.
-- **Rich Lore**: Explore a world recovering from a magical cataclysm.
-- **Permadeath**: High stakes gameplay where death is permanent.
+- **Real-time Combat**: Action-based combat where every move counts.
+- **Rich World**: Explore a world recovering from a magical cataclysm.
 
 ## Getting Started
 
